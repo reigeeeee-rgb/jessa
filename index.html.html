@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>will you be my Valentine? ❤️</title>
+    <!-- Mobile friendly font & smooth rendering -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* MOBILE FIRST DESIGN — everything tuned for small screens */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent; /* remove grey tap on mobile */
+        }
+        body {
+            background: linear-gradient(145deg, #ffe6f0 0%, #ffd9e8 100%);
+            font-family: 'Quicksand', sans-serif;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: pan-y; /* prevent scroll while interacting */
+        }
+        /* floating heart balloons — pure css shapes + animation */
+        .heart-balloon {
+            position: absolute;
+            width: 36px;  /* slightly smaller for mobile, but still visible */
+            height: 36px;
+            background: #ff4d6d;
+            transform: rotate(45deg);
+            border-radius: 50% 50% 0 50%;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6), 0 8px 15px rgba(255, 80, 120, 0.3);
+            animation: float 12s infinite ease-in-out;
+            z-index: 5;
+            pointer-events: none;
+        }
+        .heart-balloon::before {
+            content: "❤️";
+            position: absolute;
+            top: -18px;
+            left: 6px;
+            font-size: 26px;
+            transform: rotate(-45deg);
+            opacity: 0.95;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.05));
+        }
+        /* string like a balloon */
+        .heart-balloon::after {
+            content: "~";
+            position: absolute;
+            bottom: -22px;
+            left: 14px;
+            font-size: 26px;
+            color: #b37b7b;
+            transform: rotate(-45deg) scaleX(1.5);
+            font-weight: 300;
+            text-shadow: 0 2px 3px rgba(0,0,0,0.1);
+        }
+
+        @keyframes float {
+            0% { transform: rotate(45deg) translateY(0px) translateX(0px); }
+            25% { transform: rotate(50deg) translateY(-18px) translateX(12px); }
+            50% { transform: rotate(40deg) translateY(-30px) translateX(-8px); }
+            75% { transform: rotate(55deg) translateY(-12px) translateX(18px); }
+            100% { transform: rotate(45deg) translateY(0px) translateX(0px); }
+        }
+
+        /* main card – perfect for mobile: max width, soft corners */
+        .valentine-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 48px 24px 48px 24px;
+            padding: 30px 20px;
+            width: 90%;
+            max-width: 420px;
+            margin: 0 auto;
+            box-shadow: 0 20px 40px rgba(220, 80, 120, 0.3);
+            border: 2px solid rgba(255, 220, 240, 0.9);
+            text-align: center;
+            z-index: 50;
+            transition: all 0.2s ease;
+        }
+        .question {
+            font-size: 2rem;    /* responsive, big enough but fits */
+            font-weight: 700;
+            color: #9d174d;
+            text-shadow: 2px 2px 0 rgba(255,255,255,0.5);
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+            word-break: break-word;
+            line-height: 1.2;
+        }
+        .heart-icons {
+            font-size: 2rem;
+            margin-bottom: 16px;
+            filter: drop-shadow(0 6px 10px #ffb3c6);
+        }
+        .button-pair {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+            margin-top: 20px;
+            margin-bottom: 5px;
+            position: relative;
+            min-height: 100px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            padding: 16px 28px;
+            border: none;
+            border-radius: 70px;
+            background: white;
+            box-shadow: 0 10px 0 #ac3f4b, 0 12px 20px rgba(180, 60, 80, 0.4);
+            color: #b13b4b;
+            letter-spacing: 2px;
+            transition: all 0.06s linear;
+            border: 2px solid #fff9fb;
+            cursor: pointer;
+            transform: scale(1);
+            -webkit-touch-callout: none;
+            touch-action: manipulation; /* improve touch responsiveness */
+        }
+        .btn:active {
+            transform: scale(0.96);
+            box-shadow: 0 6px 0 #ac3f4b, 0 12px 20px rgba(180, 60, 80, 0.3);
+        }
+        .btn-yes {
+            background: #ffb3c6;
+            color: #770024;
+            box-shadow: 0 10px 0 #9e4a5b, 0 12px 20px rgba(200, 70, 100, 0.5);
+        }
+        .btn-no {
+            background: #fce1e6;
+            color: #9e4a5b;
+            box-shadow: 0 10px 0 #966b73, 0 12px 20px rgba(120, 70, 80, 0.3);
+            position: relative;
+            /* start at normal flow */
+        }
+        /* hidden message – appears after yes, styled for mobile */
+        .love-message {
+            margin-top: 30px;
+            background: rgba(255, 245, 248, 0.95);
+            padding: 24px 18px;
+            border-radius: 40px 20px 40px 20px;
+            backdrop-filter: blur(4px);
+            border: 3px dashed #ff99aa;
+            color: #831d3a;
+            font-size: 1.4rem;
+            font-weight: 600;
+            line-height: 1.45;
+            display: none;
+            word-break: break-word;
+            box-shadow: 0 10px 25px rgba(255, 140, 170, 0.4);
+        }
+        .love-message span {
+            font-size: 1.7rem;
+            display: block;
+            margin-bottom: 12px;
+        }
+        .show-message {
+            display: block !important;
+        }
+        .sub-date {
+            font-size: 1.1rem;
+            margin-top: 14px;
+            color: #c4455a;
+            font-weight: 700;
+        }
+        /* balloon container doesn't block touches */
+        #balloon-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        /* tiny extra mobile fine-tuning */
+        @media (max-width: 400px) {
+            .valentine-card {
+                padding: 24px 16px;
+                width: 92%;
+            }
+            .question {
+                font-size: 1.8rem;
+            }
+            .btn {
+                font-size: 1.8rem;
+                padding: 14px 22px;
+            }
+            .button-pair {
+                gap: 18px;
+            }
+            .love-message {
+                font-size: 1.2rem;
+            }
+        }
+        /* for very small devices */
+        @media (max-width: 350px) {
+            .btn {
+                font-size: 1.6rem;
+                padding: 12px 18px;
+            }
+            .question {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- moving heart balloons injected via JS -->
+    <div id="balloon-container"></div>
+
+    <!-- main card – perfectly centered on mobile -->
+    <div class="valentine-card" id="valentineCard">
+        <div class="heart-icons">❤️ 🎈 ❤️ 🎈 ❤️</div>
+        <div class="question" id="questionText">
+            will you be my Valentine?
+        </div>
+        <!-- Yes / No button area with evasion -->
+        <div class="button-pair" id="buttonPair">
+            <button class="btn btn-yes" id="yesBtn">YES</button>
+            <button class="btn btn-no" id="noBtn">NO</button>
+        </div>
+        <!-- love message hidden initially – exact requested words -->
+        <div id="loveMessage" class="love-message">
+            <span>❤️ I know you would will say yes. ❤️</span>
+            I love you so much our mommy! <br>
+            Happy Valentine's my forever Valentine date.
+            <div class="sub-date">💕 forever & always 💕</div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // ---------- 1. CREATE FLOATING HEART BALLOONS (mobile optimized) ----------
+            const container = document.getElementById('balloon-container');
+            // More balloons for rich atmosphere but not too many on small screen
+            const balloonCount = 20; 
+
+            function createHeartBalloon() {
+                const heart = document.createElement('div');
+                heart.className = 'heart-balloon';
+                
+                // random starting positions (cover whole viewport)
+                const startX = Math.random() * 100;
+                const startY = Math.random() * 100;
+                heart.style.left = startX + '%';
+                heart.style.top = startY + '%';
+                
+                // random size variation (0.7 to 1.5) – perfect for mobile
+                const scale = 0.7 + Math.random() * 0.9;
+                heart.style.transform = `rotate(45deg) scale(${scale})`;
+                // random animation duration between 10s and 24s
+                const floatDuration = 12 + Math.random() * 14;
+                heart.style.animation = `float ${floatDuration}s infinite ease-in-out`;
+                heart.style.animationDelay = (Math.random() * 6) + 's';
+                
+                // pink/red variations
+                const hue = Math.floor(Math.random() * 20) + 335;
+                heart.style.background = `hsl(${hue}, 85%, 70%)`;
+                
+                container.appendChild(heart);
+            }
+
+            for (let i = 0; i < balloonCount; i++) {
+                createHeartBalloon();
+            }
+
+            // ---------- 2. MOBILE-FRIENDLY "NO" BUTTON EVASION ----------
+            const noBtn = document.getElementById('noBtn');
+            const yesBtn = document.getElementById('yesBtn');
+            const loveMsg = document.getElementById('loveMessage');
+            const questionEl = document.getElementById('questionText');
+            const buttonPair = document.getElementById('buttonPair');
+            const card = document.getElementById('valentineCard');
+
+            // ensure NO button is relative for movement
+            noBtn.style.position = 'relative';
+            noBtn.style.left = '0px';
+            noBtn.style.top = '0px';
+
+            // Function to move the NO button to a random spot inside the buttonPair area
+            // Optimized for touch: moves on touchstart and click, stays within card
+            function moveNoButton() {
+                const parent = buttonPair;
+                const parentRect = parent.getBoundingClientRect();
+                const noRect = noBtn.getBoundingClientRect();
+                
+                // calculate available space inside parent (with padding margins considered)
+                const parentWidth = parentRect.width;
+                const parentHeight = parentRect.height;
+                const btnWidth = noRect.width;
+                const btnHeight = noRect.height;
+
+                // max offsets so button stays fully inside parent (with small margin)
+                let maxX = Math.max(10, parentWidth - btnWidth - 15);
+                let maxY = Math.max(10, parentHeight - btnHeight - 15);
+                
+                // ensure we don't go negative
+                maxX = Math.min(maxX, parentWidth - 10);
+                maxY = Math.min(maxY, parentHeight - 10);
+                
+                // generate random new position (with boundaries)
+                let newX = Math.floor(Math.random() * maxX);
+                let newY = Math.floor(Math.random() * maxY);
+                
+                // but keep it from overlapping YES too much? we allow it's fun.
+                // apply position relative to parent
+                noBtn.style.left = newX + 'px';
+                noBtn.style.top = newY + 'px';
+                
+                // tiny haptic feedback simulation (vibrate if supported) - optional
+                if (navigator.vibrate) navigator.vibrate(10);
+            }
+
+            // EVENT LISTENERS for MOBILE + DESKTOP
+            // hover not reliable on mobile, so we use touchstart AND click
+            noBtn.addEventListener('mouseenter', function(e) {
+                moveNoButton();
+            });
+            
+            noBtn.addEventListener('touchstart', function(e) {
+                e.preventDefault();  // prevent scroll or zoom
+                e.stopPropagation(); 
+                moveNoButton();
+            }, { passive: false });
+            
+            noBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                moveNoButton();
+                // add quick feedback
+                noBtn.style.transform = 'scale(0.9)';
+                setTimeout(() => { noBtn.style.transform = 'scale(1)'; }, 120);
+            });
+
+            // also move on 'mousemove' near? but we stick with enter + touch
+
+            // ---------- 3. YES BUTTON: show the love message (exact wording) ----------
+            function handleYes() {
+                // hide buttons
+                yesBtn.style.display = 'none';
+                noBtn.style.display = 'none';
+                
+                // soft hide question? we'll fade it a bit but keep visible
+                questionEl.style.opacity = '0.7';
+                questionEl.style.fontSize = '1.4rem';
+                questionEl.style.transition = 'all 0.3s';
+                
+                // show message with exact requested text
+                loveMsg.classList.add('show-message');
+                
+                // ensure exact phrasing (already in html, but double-check)
+                const msgSpan = loveMsg.querySelector('span');
+                if (msgSpan) {
+                    msgSpan.innerHTML = '❤️ I know you would will say yes. ❤️';
+                }
+                
+                // make card a bit more festive
+                card.style.background = 'rgba(255, 230, 240, 0.9)';
+                card.style.border = '4px solid #ffb6c1';
+                
+                // optionally, add more balloons on yes
+                for (let i=0;i<5;i++) {
+                    setTimeout(() => { createHeartBalloon(); }, 100);
+                }
+            }
+
+            yesBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                handleYes();
+            });
+            
+            yesBtn.addEventListener('touchstart', function(e) {
+                e.preventDefault();  // prevent double-firing
+                handleYes();
+            }, { passive: false });
+
+            // ---------- 4. BALLOON MAINTENANCE: keep them floating, occasional new ones ----------
+            setInterval(function() {
+                if (container.children.length < 30) {
+                    createHeartBalloon();
+                }
+            }, 3500);
+
+            // ---------- 5. RESET SAFETY for NO BUTTON (if it gets pushed off-screen) ----------
+            window.addEventListener('resize', function() {
+                // gentle reset if no button left/top become too extreme
+                const noStyle = window.getComputedStyle(noBtn);
+                let left = parseFloat(noStyle.left);
+                let top = parseFloat(noStyle.top);
+                const parentRect = buttonPair.getBoundingClientRect();
+                const noRect = noBtn.getBoundingClientRect();
+                
+                if (isNaN(left)) left = 0;
+                if (isNaN(top)) top = 0;
+                
+                if (left < -10 || left > parentRect.width - 20 || top < -10 || top > parentRect.height - 20) {
+                    noBtn.style.left = '0px';
+                    noBtn.style.top = '0px';
+                }
+            });
+
+            // 6. also move no button on page load to random position for fun
+            window.addEventListener('load', function() {
+                setTimeout(() => {
+                    moveNoButton();
+                }, 200);
+            });
+
+            // 7. additional mobile adjustment: prevent body scroll on touchmove
+            document.body.addEventListener('touchmove', function(e) {
+                if (e.target === noBtn || e.target === yesBtn) {
+                    e.preventDefault(); // little extra, but mainly keep from scrolling when pressing no
+                }
+            }, { passive: false });
+
+            // 8. final exact wording inside love message (hard set)
+            const loveDiv = document.getElementById('loveMessage');
+            loveDiv.innerHTML = `<span>❤️ I know you would will say yes. ❤️</span>
+I love you so much our mommy! <br>
+Happy Valentine's my forever Valentine date.
+<div class="sub-date">💕 forever & always 💕</div>`;
+
+            // add few more heart balloons in pink tones (extra love)
+            function createExtraBalloons() {
+                for (let i=0; i<4; i++) {
+                    createHeartBalloon();
+                }
+            }
+            createExtraBalloons();
+        })();
+    </script>
+
+    <!-- tiny inline tweaks to ensure perfect mobile feel -->
+    <style>
+        /* additional mobile love */
+        #balloon-container { pointer-events: none; }
+        .btn { 
+            -webkit-appearance: none;
+            appearance: none;
+            outline: none;
+        }
+        .btn-no {
+            transition: left 0.09s ease, top 0.09s ease, transform 0.08s;
+        }
+        /* ensure card doesn't overflow */
+        .valentine-card {
+            max-width: 94%;
+            box-sizing: border-box;
+        }
+        /* heartbeat for yes click */
+        .btn-yes:active {
+            background: #ffa5bb;
+        }
+        /* make balloons slightly more visible on bright bg */
+        .heart-balloon {
+            border: 1px solid rgba(255,255,240,0.4);
+        }
+    </style>
+</body>
+</html>
